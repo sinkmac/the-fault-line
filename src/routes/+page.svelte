@@ -14,7 +14,6 @@
 	let complete = $derived(isComplete(choiceLog));
 	let completeChoiceLog = $derived(complete ? (choiceLog as ChoiceLog) : null);
 	let current = $derived(STAGES[currentStage]);
-	let localAnalysis = $derived(completeChoiceLog ? analyse(completeChoiceLog) : null);
 
 	onMount(() => {
 		const stored = sessionStorage.getItem('fault-line-profile');
@@ -144,20 +143,11 @@
 			<div class="controls">
 				<button class="ghost" onclick={goBack} disabled={currentStage === 0}>Back</button>
 				{#if complete}
-					<button class="primary" onclick={diagnose} disabled={loading}>{loading ? 'Reading the fault line…' : 'Show me the fault line'}</button>
+					<button class="primary" onclick={diagnose} disabled={loading}>{loading ? 'Reading the fault line…' : 'Generate the result'}</button>
 				{/if}
 			</div>
 		{/if}
 	</section>
-
-	{#if complete && !result}
-		<section class="preview card">
-			<p class="eyebrow">Detected before AI wording</p>
-			<h2>{localAnalysis?.verdict.headline}</h2>
-			<p>{localAnalysis?.verdict.detail}</p>
-			<button class="primary" onclick={diagnose} disabled={loading}>{loading ? 'Reading the fault line…' : 'Generate the result'}</button>
-		</section>
-	{/if}
 
 	{#if result}
 		<section id="result" class="result card">
@@ -178,6 +168,11 @@
 			<p class="profile-line">
 				This is one fault line — your full profile builds as you face more dilemmas. Session profile: {playedCount} completed reading{playedCount === 1 ? '' : 's'}.
 			</p>
+
+			<details class="detected-line">
+				<summary>How this was detected</summary>
+				<p>{result.analysis.verdict.badge}: {result.analysis.verdict.detail}</p>
+			</details>
 
 			<div class="controls result-controls">
 				<button class="primary" onclick={copyShare}>{copied ? 'Copied' : 'Copy share card'}</button>
@@ -216,7 +211,7 @@
 	.dot.active { outline: 3px solid rgba(139, 30, 45, .2); border-color: #8b1e2d; color: #8b1e2d; }
 	.dot.done { background: #2d1715; color: #fff8eb; border-color: #2d1715; }
 	h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2rem, 6vw, 4.4rem); line-height: .96; margin: 0 0 18px; color: #2d1715; letter-spacing: -0.045em; }
-	.setup, .diagnosis, .method p, .preview p { font-size: 1.12rem; line-height: 1.7; color: #3d302b; max-width: 780px; }
+	.setup, .diagnosis, .method p { font-size: 1.12rem; line-height: 1.7; color: #3d302b; max-width: 780px; }
 	.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 30px 0; }
 	.choice { text-align: left; border: 1px solid #d8c7b6; border-radius: 22px; padding: 22px; background: #fff8eb; color: #2d1715; min-height: 152px; transition: transform .16s ease, border .16s ease, box-shadow .16s ease; }
 	.choice:hover { transform: translateY(-3px); border-color: #8b1e2d; box-shadow: 0 18px 36px rgba(54, 31, 23, .14); }
@@ -233,6 +228,9 @@
 	.share-card span { color: #d9c4ac; font-weight: 800; }
 	.objection { border-top: 1px solid #d8c7b6; border-bottom: 1px solid #d8c7b6; padding: 18px 0; margin: 20px 0; }
 	.objection p, .profile-line { line-height: 1.6; color: #55443d; }
+	.detected-line { margin: 18px 0 24px; color: #55443d; border-left: 3px solid rgba(139, 30, 45, .35); padding-left: 14px; }
+	.detected-line summary { cursor: pointer; font-weight: 850; color: #8b1e2d; }
+	.detected-line p { margin: 10px 0 0; line-height: 1.55; }
 	.error { white-space: pre-wrap; background: #fff4f4; border: 1px solid #ddb4b4; color: #691824; padding: 16px; border-radius: 16px; }
 	@media (max-width: 720px) {
 		.shell { width: min(100% - 22px, 1080px); padding-top: 28px; }
