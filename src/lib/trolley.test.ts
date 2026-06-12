@@ -37,7 +37,7 @@ describe('analyse', () => {
 
 		expect(result.flags).toHaveLength(0);
 		expect(result.verdict.id).toBe('unflinching');
-		expect(fallbackDiagnosis(result).diagnosis).toContain('did not flinch once');
+		expect(fallbackDiagnosis(result).diagnosis).toContain('No contradiction detected');
 	});
 
 	it('respects an all-non-interference user without inventing contradiction', () => {
@@ -47,7 +47,7 @@ describe('analyse', () => {
 
 		expect(result.flags).toHaveLength(0);
 		expect(result.verdict.id).toBe('bystanders-ethic');
-		expect(fallbackDiagnosis(result).diagnosis).toContain('kept your hands off');
+		expect(fallbackDiagnosis(result).diagnosis).toContain('refuses every instrument');
 	});
 
 	it('uses the specified instrument-refusal path for maximising then refusing responsibility', () => {
