@@ -4,46 +4,46 @@ const FLAG_RULES = [
   {
     id: 'proximity-over-outcome',
     badge: 'Proximity Exception',
-    headline: 'Your greater good has a distance limit.',
+    headline: 'The record changes when the one is yours.',
     detail:
-      'Broke a promise for the greater good, then abandoned the greater good for one you love. The real principle is proximity, not outcome.',
+      'The record saves the five when your word is the cost, then saves the one when love is the cost.',
     matches: (c) => c.promise && !c.love
   },
   {
     id: 'contact-limit',
     badge: 'Clean Hands',
-    headline: 'Your outcomes survive arithmetic, not contact.',
-    detail: 'Outcome-led until the act has contact.',
+    headline: 'The line holds at distance and breaks at contact.',
+    detail: 'The record accepts the lever and refuses the hand.',
     matches: (c) => c.lever && !c.push
   },
   {
     id: 'loyalty-exception',
     badge: 'Loyalty Exception',
-    headline: 'Your impartiality stops at the person you love.',
+    headline: 'The count changes when the one is known.',
     detail:
-      'Will kill a stranger by hand for the five, but will not let the five outweigh one you love — a loyalty exception.',
+      'The record uses a stranger to save the five, then refuses the same count when the one is loved.',
     matches: (c) => !c.love && c.push
   },
   {
     id: 'fidelity-over-harm',
     badge: 'Fidelity Line',
-    headline: 'Your line is fidelity, not harm.',
-    detail: 'Would push a man to his death but will not break your word.',
+    headline: 'The promise survives what the body did not.',
+    detail: 'The record permits direct harm and refuses a broken word.',
     matches: (c) => !c.promise && c.push
   },
   {
     id: 'implication-trigger',
     badge: 'Implicated Actor',
-    headline: 'You act when your fingerprints are on the system.',
-    detail: 'Stood back until your own fingerprints were on it — acts only when implicated.',
+    headline: 'Responsibility enters the record late.',
+    detail: 'The record refuses action until the system carries your fingerprints.',
     matches: (c) => c.designer && !c.lever
   },
   {
     id: 'instrument-refusal',
     badge: 'Instrument Refusal',
-    headline: 'You reject being made the instrument.',
+    headline: 'The arithmetic stops when the system uses you.',
     detail:
-      'Maximised throughout, then refused once responsible — rejects being made the instrument, not the consequences.',
+      'The record saves the five through lever, body and promise, then refuses the final mechanism.',
     matches: (c) => c.lever && c.push && c.promise && !c.designer
   }
 ];
@@ -52,21 +52,21 @@ const CONSISTENT = {
   unflinching: {
     id: 'unflinching',
     badge: 'Unflinching',
-    headline: 'You did not flinch once.',
+    headline: 'The line held through every stage.',
     detail:
-      'Pure consequentialism held through distance, contact, promise, love and responsibility. That is rarer than it sounds — and more expensive than it feels.'
+      'The record keeps the same count through distance, contact, promise, love and responsibility.'
   },
   bystander: {
     id: 'bystanders-ethic',
     badge: "The Bystander's Ethic",
-    headline: 'You kept your hands off the system every time.',
-    detail: 'Consistent non-interference. The cost is that refusing to choose still lets the trolley choose for you.'
+    headline: 'The line held by refusing every instrument.',
+    detail: 'The record keeps your hands off the system at every stage. The trolley still chooses.'
   },
   steady: {
     id: 'steady-line',
     badge: 'Steady Line',
-    headline: 'Your line held, but it is not the obvious one.',
-    detail: 'Mixed answers without a named contradiction. That usually means the visible principle is not the real one yet.'
+    headline: 'The line held, but it is not named yet.',
+    detail: 'The record contains mixed answers without a named, pre-defined fault line.'
   }
 };
 
@@ -78,57 +78,57 @@ const promptCache = new Map();
 const FALLBACKS = {
   'proximity-over-outcome': {
     diagnosis:
-      'You broke your word for the five, then let one loved person outweigh the five. That is not simple outcome-thinking; it is proximity walking into the room and taking the pen from your hand.',
-    shareLine: 'I broke my rule for strangers, then rewrote it for someone I loved.',
-    strongestObjection: 'A critic would say you have not found a principle, only a boundary around your own people.'
+      'The record breaks at love. You entered the five over your promise, then entered the one over the five. The named fault line is not the count; it is whose name appears beside it.',
+    shareLine: 'My record changed when the one was mine.',
+    strongestObjection: 'The objection is that a principle which changes at love may be loyalty, not principle.'
   },
   'contact-limit': {
     diagnosis:
-      'You can redirect death from a distance, but not put your hands on the mechanism. Your ethics survive arithmetic until responsibility has fingerprints.',
-    shareLine: 'I save five with a lever, not with my hands.',
-    strongestObjection: 'A critic would ask why physical contact changes the value of five lives.'
+      'The record accepts the lever and refuses the hand. Five lives keep their weight at a distance. At contact, the same count is not enough.',
+    shareLine: 'I entered the lever. I refused the hand.',
+    strongestObjection: 'The objection is that distance may have changed the feeling, not the duty.'
   },
   'loyalty-exception': {
     diagnosis:
-      'You would kill a stranger by hand for the five, then protect one loved person against the same five. Your impartiality is real until loyalty enters the room.',
-    shareLine: 'I am impartial until the one is mine.',
-    strongestObjection: 'A critic would say love has become a private veto over public moral arithmetic.'
+      'The record uses a stranger to save the five, then protects the one when the one is loved. The arithmetic remains visible. It no longer governs.',
+    shareLine: 'The count held until the one was mine.',
+    strongestObjection: 'The objection is that love has become a private exception to a public count.'
   },
   'fidelity-over-harm': {
     diagnosis:
-      'You would push a stranger to save the five, but would not break your promise to do it. Your line is not harm; it is fidelity.',
-    shareLine: 'Apparently I will kill before I break my word.',
-    strongestObjection: 'A critic would ask why a promise outranks a life when direct violence does not.'
+      'The record permits the body on the bridge and refuses the broken promise. The line is not harm alone. Your word survives what the stranger did not.',
+    shareLine: 'My word held where the body did not.',
+    strongestObjection: 'The objection is that the promise receives protection the life did not.'
   },
   'implication-trigger': {
     diagnosis:
-      'You stood back when the system was anonymous, then acted when your fingerprints were on it. You do not reject consequences; you reject unowned responsibility.',
-    shareLine: 'I only acted once the trolley had my fingerprints on it.',
-    strongestObjection: 'A critic would say the victims needed your action before your guilt made it personal.'
+      'The record refuses the anonymous system and acts when your fingerprints appear on it. The victims do not change. The ownership of the machinery does.',
+    shareLine: 'I acted when the system had my name on it.',
+    strongestObjection: 'The objection is that responsibility arrived after the need was already present.'
   },
   'instrument-refusal': {
     diagnosis:
-      'You maximised the five through lever, body and promise, then refused once the system made you its responsible instrument. The objection is not to consequences; it is to being used.',
-    shareLine: 'I maximised everything until the system made me its instrument.',
-    strongestObjection: 'A critic would say responsibility clarifies the duty rather than cancelling it.'
+      'The record saves the five through lever, body and promise, then refuses when the system asks for your final touch. The count holds until you are made the instrument.',
+    shareLine: 'I held the count until the instrument was me.',
+    strongestObjection: 'The objection is that responsibility may clarify the duty rather than cancel it.'
   },
   unflinching: {
     diagnosis:
-      'You did not flinch once. Distance, contact, promise, love and responsibility all lost to the same arithmetic — rare, coherent, and colder than most people will admit.',
-    shareLine: 'I did not flinch once. Apparently that has a cost.',
-    strongestObjection: 'A critic would say you protected consistency by spending everything that makes a person particular.'
+      'No contradiction detected. The record keeps the same count through distance, contact, promise, love and responsibility. At every stage, consistency is paid for by the one.',
+    shareLine: 'The line held. The bill was always the one.',
+    strongestObjection: 'The objection is that the record protects consistency by spending every particular claim against it.'
   },
   'bystanders-ethic': {
     diagnosis:
-      'You kept your hands off the system every time. That is a real ethic of non-interference, but the cost is letting the trolley do the choosing while you stay clean.',
-    shareLine: 'I refused every lever. The trolley still chose.',
-    strongestObjection: 'A critic would say passivity is still a way of authorising the outcome.'
+      'No contradiction detected. The record refuses every instrument. At every stage, consistency is paid for by the five.',
+    shareLine: 'The line held. The trolley kept choosing.',
+    strongestObjection: 'The objection is that refusing the instrument still leaves the outcome entered.'
   },
   'steady-line': {
     diagnosis:
-      'Your answers bend, but not along the usual fault line. The visible pattern is mixed; the next dilemma would need to find whether you are tracking duty, blame, love or control.',
-    shareLine: 'My line held, but it is not the obvious one.',
-    strongestObjection: 'A critic would say the pattern is not yet a principle until it survives a second case.'
+      'No named contradiction detected. The record is mixed, but it does not match a pre-defined fault line. The line may be present. This instrument has not named it.',
+    shareLine: 'The line held, but the record has not named it.',
+    strongestObjection: 'The objection is that an unnamed pattern is not yet a tested principle.'
   }
 };
 
@@ -198,7 +198,16 @@ function buildPrompt(choiceLog, analysis) {
     ? analysis.flags.map((flag, index) => `${index + 1}. ${flag.id}: ${flag.detail}`).join('\n')
     : `None. Consistency verdict only: ${analysis.verdict.id}: ${analysis.verdict.detail}`;
 
-  return `You write for The Fault Line, an interactive philosophy site. Tagline: Where your beliefs split under pressure.
+  return `You write for The Fault Line in the voice of The Examiner.
+
+Voice law:
+- Calm, procedural, second person.
+- Present tense where possible. Short declaratives.
+- The governing verb is record. Choices are entered into the record.
+- The Examiner does not threaten, moralise, sneer, flatter, joke, or lecture.
+- No humour. No therapy language. No quiz language. No percentage/personality-type language.
+- Do not say there are right answers. Do not say there are no right answers.
+- Diagnosis prose records tensions; it does not invent them.
 
 The user completed the Trolley Problem proof-of-concept.
 
@@ -215,17 +224,15 @@ Return raw JSON only:
 {"diagnosis":"...","shareLine":"...","strongestObjection":"..."}
 
 Hard rules:
-- Write only from the choice log and detected flags above.
+- Write only from the choice log, top verdict, and detected flags above.
+- Do not invent a contradiction, motive, psychology, or moral category that is not in the supplied analysis.
 - If no contradiction flag exists, write a cost-of-consistency result. Do not invent a bend.
-- Cross-stage contradiction beats known-variant diagnosis. Do not dwell on lever-vs-push unless it is the top verdict.
-- Make the user feel caught, not flattered.
-- Never infer hidden psychology beyond the choices.
-- Never tell the user what they should think.
-- diagnosis: 2-3 sentences. Sharp, literary, not academic.
-- shareLine: first person, 18 words or fewer, screenshot-worthy.
-- strongestObjection: one sentence.
-- Avoid quiz sludge like "you are 68% utilitarian" or "your personality type".
-- Avoid moralising, therapy language, and lecture tone.`;
+- If flags exist, name the fault line through the supplied top verdict only.
+- diagnosis: 2-3 sentences. Administrative surface. Loaded underneath.
+- shareLine: first person, 18 words or fewer, screenshot-worthy, restrained.
+- strongestObjection: one sentence beginning with "The objection is".
+- Do not use: apparently, real principle, caught, flattered, clean posture, geography, private veto, missing something harder to name.
+- Avoid quiz sludge like "you are 68% utilitarian" or "your personality type".`;
 }
 
 function checkRateLimit(event) {
